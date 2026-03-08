@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .add-task {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .add-task input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .add-task input:focus {
+            border-color: #667eea;
+        }
+
+        .add-task button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-task button:hover {
+            background: #764ba2;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .task-item.completed {
+            background: #e8f5e9;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #4caf50;
+        }
+
+        .task-title {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-toggle {
+            background: #ffd700;
+            color: #333;
+        }
+
+        .btn-toggle:hover {
+            background: #ffc700;
+        }
+
+        .btn-delete {
+            background: #ff4757;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #ff3344;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 18px;
+        }
+
+        .stats {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Todo List</h1>
+
+        <form class="add-task" action="/add" method="POST">
+            <input type="text" name="task" placeholder="Введите новую задачу..." required>
+            <button type="submit">Добавить</button>
+        </form>
+
+        {% if tasks %}
+            <ul class="task-list">
+                {% for task in tasks %}
+                    <li class="task-item {% if task.done %}completed{% endif %}">
+                        <span class="task-title">{{ task.title }}</span>
+                        <div class="task-actions">
+                            <a href="/toggle/{{ loop.index0 }}" class="btn btn-toggle">
+                                {% if task.done %}↩️{% else %}✓{% endif %}
+                            </a>
+                            <a href="/delete/{{ loop.index0 }}" class="btn btn-delete" onclick="return confirm('Удалить задачу?')">✕</a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <div class="stats">
+                {% set completed = tasks|selectattr('done', 'equalto', true)|list|length %}
+                {% set total = tasks|length %}
+                Выполнено: {{ completed }} из {{ total }}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                🎉 Нет задач! Добавьте новую задачу выше.
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+
